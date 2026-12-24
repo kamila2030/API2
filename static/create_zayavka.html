@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Создать заявку — Корочки.есть</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="user-body">
+  <header class="site-header">
+    <div class="header-container">
+      <img src="/static/media/logo.png" alt="Логотип" class="logo" onerror="this.style.display='none'">
+      <h1 class="site-title">Корочки.есть</h1>
+    </div>
+    <button class="burger-menu" type="button" onclick="toggleMenu()">☰ Меню</button>
+    <nav class="main-nav" id="mainNav">
+      <div class="nav-buttons">
+        <a href="/static/zayavki.html" class="btn btn-action-outline">Мои заявки</a>
+        <a href="#" class="btn btn-secondary" onclick="localStorage.clear(); window.location.href='/';">Выход</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-content">
+    <section class="auth-section">
+      <h2>Создать заявку</h2>
+      <div id="error" class="error-message" style="display:none"></div>
+      <form id="form" class="auth-form">
+        <div class="form-group">
+          <label>Курс</label>
+          <select id="kurs" class="form-select" required>
+            <option value="">— выберите —</option>
+            <option>Основы алгоритмизации и программирования</option>
+            <option>Основы веб-дизайна</option>
+            <option>Основы проектирования баз данных</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Дата начала</label><input type="date" id="data_nachala" required></div>
+        <div class="form-group">
+          <label>Способ оплаты</label>
+          <select id="sposob_oplaty" class="form-select" required>
+            <option value="наличными">наличными</option>
+            <option value="переводом по номеру телефона">переводом по номеру телефона</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-action btn-block">Отправить</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/static/auth.html';
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('error');
+      err.style.display = 'none';
+      const res = await fetch('/api/zayavki', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+        body: JSON.stringify({
+          kurs: document.getElementById('kurs').value,
+          data_nachala: document.getElementById('data_nachala').value,
+          sposob_oplaty: document.getElementById('sposob_oplaty').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.detail || 'Ошибка';
+        err.style.display = 'block';
+        return;
+      }
+      window.location.href = '/static/zayavki.html';
+    });
+  </script>
+  <script src="/static/js/script.js"></script>
+</body>
+</html>
